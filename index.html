@@ -59,6 +59,20 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <!-- Mientras carga la app (la primera vez tarda unos segundos), un aviso
+       para que no parezca una página en blanco. -->
+  <div id="cargando" style="position:fixed;inset:0;display:flex;flex-direction:column;
+       align-items:center;justify-content:center;font-family:Roboto,Arial,sans-serif;
+       color:#2B3A55;background:#F4F7FB;gap:14px">
+    <div style="font-size:28px;font-weight:700">AyLBooK</div>
+    <div style="font-size:17px">Cargando… la primera vez puede tardar unos segundos.</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('cargando');
+      if (el) el.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
