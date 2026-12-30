@@ -73,6 +73,13 @@ window.aylbookFiles = (function () {
     // Se llama al principio, con el toque del botón: el navegador solo
     // pregunta por el permiso justo después de un toque.
     permission: function (write) { return permission(write); },
+    // ¿Se puede guardar ya, sin preguntar nada? (para el guardado automático)
+    silentOk: async function () {
+      if (!handle || !handle.queryPermission) return false;
+      try {
+        return (await handle.queryPermission({ mode: 'readwrite' })) === 'granted';
+      } catch (e) { return false; }
+    },
     write: async function (bytes) {
       if (!(await permission(true))) throw new Error('Sin permiso para guardar');
       var w = await handle.createWritable();
