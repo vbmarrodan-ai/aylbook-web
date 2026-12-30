@@ -85,6 +85,24 @@ window.aylbookFiles = (function () {
       return new Uint8Array(await f.arrayBuffer());
     },
     forget: async function () { handle = null; await del('handle'); },
+    // iPhone y iPad: sin acceso a archivos, se usa el menú «Compartir» (de
+    // ahí, «Guardar en Archivos» → OneDrive). Devuelve false si no se puede.
+    canShare: function () {
+      try {
+        var f = new File([new Uint8Array(1)], 'x.aylb', { type: 'application/octet-stream' });
+        return !!(navigator.canShare && navigator.canShare({ files: [f] }));
+      } catch (e) { return false; }
+    },
+    share: async function (bytes, name) {
+      var f = new File([bytes], name, { type: 'application/octet-stream' });
+      try {
+        await navigator.share({ files: [f], title: name });
+        return true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return false;
+        throw e;
+      }
+    },
     putSafety: function (bytes) { return put('safety', bytes); },
     getSafety: async function () { return (await get('safety')) || null; },
   };
