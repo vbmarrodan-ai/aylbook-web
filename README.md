@@ -1,6 +1,6 @@
 # AyLBooK · versión web
 
-Cuaderno digital para maestras y maestros de Audición y Lenguaje (versión 2.2.0).
+Cuaderno digital para maestras y maestros de Audición y Lenguaje (versión 2.3.0).
 
 Esta carpeta solo contiene la app ya preparada para el navegador; el código está en otro repositorio
 privado. Se abre en **https://vbmarrodan-ai.github.io/aylbook-web/** (Chrome o Edge).
