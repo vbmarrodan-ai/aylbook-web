@@ -114,3 +114,46 @@ window.aylbookFiles = (function () {
     getSafety: async function () { return (await get('safety')) || null; },
   };
 })();
+
+// Contraseña recordada: se guarda cifrada con una clave que el navegador no
+// deja leer ni copiar (WebCrypto, `extractable: false`).
+window.aylbookSecret = (function () {
+  var DB = 'aylbook-secret', STORE = 'kv';
+
+  function run(mode, fn) {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore(STORE); };
+      r.onerror = function () { rej(r.error); };
+      r.onsuccess = function () {
+        var db = r.result;
+        var t = db.transaction(STORE, mode);
+        var req = fn(t.objectStore(STORE));
+        t.oncomplete = function () { db.close(); res(req.result); };
+        t.onerror = function () { db.close(); rej(t.error); };
+      };
+    });
+  }
+  function get(k) { return run('readonly', function (s) { return s.get(k); }); }
+  function put(k, v) { return run('readwrite', function (s) { return s.put(v, k); }); }
+
+  return {
+    read: async function () {
+      var key = await get('key'), box = await get('box');
+      if (!key || !box) return null;
+      var clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.iv }, key, box.data);
+      return new TextDecoder().decode(clear);
+    },
+    write: async function (value) {
+      var key = await get('key');
+      if (!key) {
+        key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        await put('key', key);
+      }
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      var data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(value));
+      await put('box', { iv: iv, data: data });
+    },
+    remove: function () { return run('readwrite', function (s) { return s.delete('box'); }); },
+  };
+})();
